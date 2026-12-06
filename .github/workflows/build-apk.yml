@@ -1,0 +1,53 @@
+name: APK Derle
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Web dosyalarini www klasorune koy
+        run: |
+          mkdir -p www
+          cp index.html three.min.js jspdf.umd.min.js www/
+
+      - name: Paketleri kur
+        run: npm install
+
+      - name: Android projesini olustur
+        run: npx cap add android
+
+      - name: Ozel Java dosyalarini yerlestir
+        run: |
+          D=android/app/src/main/java/com/worldedit/aracikutusu3
+          mkdir -p $D
+          cp MainActivity.java SaveFilePlugin.java $D/
+
+      - name: Senkronla
+        run: npx cap sync android
+
+      - name: APK derle
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: APK yukle
+        uses: actions/upload-artifact@v4
+        with:
+          name: WorldEdit-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
