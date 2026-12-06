@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WorldEdit Araç Kutusu 3</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%2790%27 font-size=%2790%27%3E🧱%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#f4f4f1;--fg:#1d1d1b;--card:#fff;--bd:#d6d6d0;--ac:#2f7d4f;--sky:#cfe8f7;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17181a;--fg:#ececea;--card:#222427;--bd:#3a3d41;--ac:#5fbf86;--sky:#1d2a35}}
+:root[data-theme="dark"]{--bg:#17181a;--fg:#ececea;--card:#222427;--bd:#3a3d41;--ac:#5fbf86;--sky:#1d2a35}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.4 system-ui,sans-serif;padding:10px}
+h1{font-size:18px;margin:0 0 6px}h2{font-size:15px;margin:12px 0 6px}
+#cv{width:100%;height:46vh;min-height:260px;background:var(--sky);border:1px solid var(--bd);border-radius:8px;touch-action:none;display:block}
+#tabs{display:flex;gap:6px;margin:8px 0;flex-wrap:wrap}
+button,label.b{background:var(--ac);color:#fff;border:0;border-radius:8px;padding:7px 12px;font-size:14px;cursor:pointer}
+#tabs button.off{background:var(--card);color:var(--fg);border:1px solid var(--bd)}
+input,select,textarea{background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:6px;padding:5px;font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+table{width:100%;border-collapse:collapse}td{border-bottom:1px solid var(--bd);padding:3px}
+.box{overflow-x:auto;max-height:260px;overflow-y:auto;border:1px solid var(--bd);border-radius:8px;background:var(--card)}
+.ch{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:8px;margin:8px 0}
+.ch textarea{width:100%;height:60px;box-sizing:border-box;font:11px monospace}
+.sp{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.m{font-size:12px;opacity:.8}
+[hidden]{display:none!important}
+.sw{display:inline-block;width:14px;height:14px;border:1px solid #888;border-radius:3px;flex:none;vertical-align:middle}
+#pkm{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+#pkp{background:var(--card);color:var(--fg);width:min(560px,100%);max-height:82vh;display:flex;flex-direction:column;border-radius:14px 14px 0 0;padding:10px;box-sizing:border-box}
+#pkl{overflow-y:auto;flex:1;margin-top:8px;border:1px solid var(--bd);border-radius:8px;min-height:120px}
+.pi{padding:10px 8px;border-bottom:1px solid var(--bd);display:flex;gap:8px;align-items:center;cursor:pointer}
+.pi.cur{background:var(--sky)}
+button.pk{background:var(--card);color:var(--fg);border:1px solid var(--bd);max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+progress{height:10px}
+</style></head><body>
+<h1>WorldEdit Araç Kutusu 3</h1>
+<canvas id="cv"></canvas><div id="st" class="m"></div><progress id="prg" max="1" value="0" hidden style="width:100%"></progress>
+<div class="row"><button id="vr">Görünümü sıfırla</button><span class="m">1 parmak: döndür · 2 parmak: yakınlaştır + kaydır · masaüstü: sağ tık/Shift = kaydır</span></div>
+<div id="tabs"><button data-t="tb">Bloklar</button><button data-t="tp" class="off">2D Pixel</button><button data-t="ts" class="off">3D Yapı / Model</button><button data-t="tc" class="off">Şekiller</button></div>
+
+<section id="tb">
+<div class="row"><input id="bn" placeholder="blok adı (örn. concrete_pink)"><input id="bc" type="color" value="#808080"><button id="ba">Ekle / Güncelle</button></div>
+<div class="m">Kayıtlar bu tarayıcıda saklanır. Eklediğin blok listenin en üstüne gelir ve aktif olur. Silme sadece senin tıklamanla olur. "Aktif" kapalı bloklar 2D'de kullanılmaz.</div>
+<div class="row"><input id="bq" placeholder="blok ara (örn. wool, pink, quartz)" style="flex:1"><span id="bcn" class="m"></span></div>
+<div class="box"><table id="bt"></table></div>
+<div class="row"><button id="bs">Eksik varsayılanları ekle</button><button id="be">Dışa aktar</button><button id="bi">İçe aktar (ekler)</button></div>
+<details style="margin:8px 0"><summary>Resimden renk al (damlalık)</summary><div class="row"><label class="b">Resim seç<input id="ef" type="file" accept="image/*" hidden></label><span id="eh" class="m"></span></div><canvas id="ec" hidden style="max-width:100%;border:1px solid var(--bd)"></canvas><div class="m">Oyundan aldığın ekran görüntüsüne dokun, renk yukarıdaki renk kutusuna gelir. Sonra blok adını yazıp "Ekle / Güncelle"ye bas. Aynı adı yazarsan mevcut bloğun rengi değişir.</div></details>
+<textarea id="bx" style="width:100%;height:60px;box-sizing:border-box" placeholder="Dışa aktarılan JSON burada görünür; içe aktarmak için yapıştır"></textarea>
+</section>
+
+<section id="tp" hidden>
+<div class="row"><label class="b">Resim seç<input id="pf" type="file" accept="image/*" hidden></label>
+<select id="pr"><option>16</option><option>32</option><option selected>64</option><option>128</option><option>256</option></select>
+<select id="pd"><option value="w">Duvar (dikey)</option><option value="f">Zemin (yatay)</option></select>
+<button id="pg">Üret</button></div>
+<div class="m">Çözünürlük, resmin uzun kenarının blok sayısıdır. Renkler aşağıda işaretli (aktif) bloklara eşlenir.</div>
+<div class="row"><input id="pq" placeholder="kullanılacak blok ara (örn. wool, concrete, pink)" style="flex:1"></div>
+<div class="row"><button id="pq1">Görünenleri aç</button><button id="pq0">Görünenleri kapat</button><button id="pqo">Sadece görünenler açık kalsın</button></div>
+<div id="pqc" class="m"></div>
+<div class="box"><table id="pqt"></table></div>
+</section>
+
+<section id="ts" hidden>
+<div class="row"><label class="b">Dosya seç (.nbt .schem .litematic .vox .obj)<input id="nf" type="file" hidden></label><input id="ms" type="number" value="64" min="8" max="256" style="width:70px" title="OBJ uzun kenar (blok)"><button id="ng">Üret</button><button id="na">Hepsini otomatik yap</button><label><input type="checkbox" id="nfull" checked> Özel blok yoksa tam blok koy</label><label><input type="checkbox" id="nsh" checked> Silindir/kubbe tanı</label></div>
+<div class="m">Kutudaki sayı sadece .obj için: modelin uzun kenarı kaç blok olsun. .obj yüzey olarak (içi boş) çevrilir, malzemelerine blok seçebilirsin. .vox renkleri en yakın bloğa eşlenir.</div>
+<div class="m">Her blok için "Otomatik" önce adına bakar (orange_wool → wool:orange gibi), olmazsa rengi en yakın bloğu seçer. İstersen "Seçim" düğmesine basıp arayarak başka blok seç ya da "Atla" de. Seçimlerin kaydedilir. Merdiven ve slab için Bloklar sekmesinde stair_ / slab_ ile başlayan kayıt gerekir.</div>
+<div class="box"><table id="nt"></table></div><datalist id="dl"></datalist>
+</section>
+
+<section id="tc" hidden>
+<div class="row"><select id="cs"><option value="cyl">cyl (dolu silindir)</option><option value="hcyl">hcyl (boş silindir)</option><option value="spr">spr (dolu küre)</option><option value="hspr">hspr (boş küre)</option><option value="do">do (dolu kubbe)</option><option value="hdo">hdo (boş kubbe)</option></select>
+<select id="ca"><option>y</option><option>x</option><option>z</option></select>
+<input id="ch" type="number" value="1" min="1" style="width:60px" title="yükseklik (sadece cyl/hcyl)">
+<input id="cr" type="number" value="10" min="1" style="width:60px" title="yarıçap">
+<input id="cb" list="dl" value="stone" placeholder="blok"></div>
+<div class="row">Konum x,y,z: <input id="cx" type="number" value="0" style="width:60px"><input id="cy" type="number" value="0" style="width:60px"><input id="cz" type="number" value="0" style="width:60px"><button id="cadd">Ekle</button><button id="cgen">Üret</button><button id="cclr">Temizle</button></div>
+<div class="m">Eksen ve yükseklik sadece cyl/hcyl içindir. Sayı yarıçaptır. Sınırlar: cyl/hcyl 70, spr/hspr 10, do/hdo 20. Konum, /1 noktasına göre kaydırmadır. Önizleme yaklaşıktır.</div>
+<div id="cl" class="ch"></div>
+</section>
+
+<h2>Parçalar</h2><div class="row"><button id="pdf">Hepsini PDF indir</button><button id="txt">Hepsini .txt indir</button></div><div id="out"></div><div id="more" class="row"></div>
+<div id="pkm" hidden><div id="pkp"><div class="sp"><b id="pkt">Blok seç</b><button id="pkx">Kapat</button></div><input id="pkq" placeholder="ara… (örn. wool, pink, stone)" autocomplete="off"><div id="pkl"></div></div></div>
+<script src="three.min.js"></script>
+<script src="jspdf.umd.min.js"></script>
+<script id="core">
+const CORE=(function(){
+const IS_WORKER=typeof window==='undefined';
+let lastY=0,lastP=0;
+const ym=async()=>{if(IS_WORKER)return;const t=Date.now();if(t-lastY>40){await new Promise(r=>setTimeout(r,0));lastY=Date.now()}};
+const mkp=onp=>async(f,m)=>{const t=Date.now();if(t-lastP>90||f>=1){lastP=t;try{onp&&onp(f,m)}catch(e){}}await ym()};
+const FD={south:0,west:1,north:2,east:3},INV={0:20,1:23,2:22,3:21},LAD={north:4,south:5,east:2,west:3},CHF={north:0,east:1,south:2,west:3};
+const DR=[[0,1],[1,0],[0,-1],[-1,0]],RI={20:0,23:1,22:2,21:3};
+const MAXN=260e6;
+let ST=null;
+const isAir=n=>/(^|:)(cave_|void_)?air$/.test(n);
+
+/* ---------- NBT ---------- */
+function nbt(buf){const v=new DataView(buf),u=new Uint8Array(buf);let p=0;
+const rd={1:()=>v.getInt8(p++),2:()=>{const r=v.getInt16(p);p+=2;return r},3:()=>{const r=v.getInt32(p);p+=4;return r},4:()=>{p+=8},5:()=>{p+=4},6:()=>{p+=8}};
+const str=()=>{const n=v.getUint16(p);p+=2;const s=new TextDecoder().decode(u.subarray(p,p+n));p+=n;return s};
+function pay(t){if(rd[t])return rd[t]();if(t==7){const n=v.getInt32(p);p+=4;const r=u.subarray(p,p+n);p+=n;return r}if(t==8)return str();
+if(t==9){const it=v.getInt8(p++),n=v.getInt32(p);p+=4;const a=[];for(let i=0;i<n;i++)a.push(pay(it));return a}
+if(t==10){const o={};for(;;){const tt=v.getInt8(p++);if(!tt)break;const k=str();o[k]=pay(tt)}return o}
+if(t==11){const n=v.getInt32(p);p+=4;const a=[];for(let i=0;i<n;i++){a.push(v.getInt32(p));p+=4}return a}
+if(t==12){const n=v.getInt32(p);p+=4;const a=new Int32Array(n*2);for(let i=0;i<n;i++){a[2*i+1]=v.getInt32(p);a[2*i]=v.getInt32(p+4);p+=8}return a}}
+p++;str();return pay(10)}
+
+function chk(W,H,L){const N=W*H*L;if(!(N>0))throw Error('Yapı boş');if(N>MAXN)throw Error('Yapı çok büyük ('+W+'×'+H+'×'+L+'). En fazla yaklaşık 260 milyon hücre okunur.');return N}
+
+/* ---------- Biçimler: hepsi yoğun (dense) diziye çevrilir. indeks=(y*L+z)*W+x, değer=palet+1, 0=hava ---------- */
+function structNbt(r){const sz=r.size,W=sz[0],H=sz[1],L=sz[2],N=chk(W,H,L),data=new Uint16Array(N),pal=r.palette||[],nm=pal.map(q=>({Name:q.Name,Properties:q.Properties||{}})),air=nm.map(q=>isAir(q.Name));
+for(const b of r.blocks||[]){if(air[b.state])continue;const q=b.pos;if(q[0]<0||q[1]<0||q[2]<0||q[0]>=W||q[1]>=H||q[2]>=L)continue;data[(q[1]*L+q[2])*W+q[0]]=b.state+1}
+return{size:[W,H,L],palette:nm,data}}
+
+function schem(r){r=r.Schematic||r;const W=r.Width,H=r.Height,L=r.Length,B=r.Blocks||r,d=B.BlockData||B.Data,nm=[],N=chk(W,H,L),data=new Uint16Array(N);
+Object.entries(B.Palette).forEach(([s,i])=>{const m=s.match(/^([^\[]+)(?:\[(.*)\])?$/),pr={};(m[2]||'').split(',').filter(Boolean).forEach(q=>{const[a,b]=q.split('=');pr[a]=b});nm[i]={Name:m[1],Properties:pr}});
+for(let i=0;i<nm.length;i++)if(!nm[i])nm[i]={Name:'minecraft:air',Properties:{}};
+const air=nm.map(q=>isAir(q.Name));
+let p=0,i=0;const dl=d.length;while(p<dl&&i<N){let v=0,sh=0,b;do{b=d[p++];v|=(b&127)<<sh;sh+=7}while(b&128);if(!air[v])data[i]=v+1;i++}
+return{size:[W,H,L],palette:nm,data}}
+
+async function litematic(r,pg){const regs=Object.values(r.Regions||{});if(!regs.length)throw Error('litematic içinde bölge yok');
+const RG=regs.map(g=>{const P=g.Position,Z=g.Size,ax=[Math.abs(Z.x),Math.abs(Z.y),Math.abs(Z.z)],o=[P.x+(Z.x<0?Z.x+1:0),P.y+(Z.y<0?Z.y+1:0),P.z+(Z.z<0?Z.z+1:0)];return{g,ax,o}});
+const mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];RG.forEach(({ax,o})=>{for(let d=0;d<3;d++){mn[d]=Math.min(mn[d],o[d]);mx[d]=Math.max(mx[d],o[d]+ax[d]-1)}});
+const W=mx[0]-mn[0]+1,H=mx[1]-mn[1]+1,L=mx[2]-mn[2]+1,N=chk(W,H,L),data=new Uint16Array(N),nm=[],pm=new Map();
+const pid=q=>{const pr=q.Properties||{},key=q.Name+JSON.stringify(pr);let i=pm.get(key);if(i==null){nm.push({Name:q.Name,Properties:pr});i=nm.length;pm.set(key,i)}return i};
+let ri=0;
+for(const{g,ax,o}of RG){const pal=g.BlockStatePalette,w=g.BlockStates,bits=Math.max(2,32-Math.clz32(pal.length-1)),mask=(1<<bits)-1,map=pal.map(q=>isAir(q.Name)?0:pid(q));
+const RW=ax[0],RH=ax[1],RL=ax[2],ox=o[0]-mn[0],oy=o[1]-mn[1],oz=o[2]-mn[2];let i=0;
+for(let y=0;y<RH;y++){for(let z=0;z<RL;z++){const base=((oy+y)*L+(oz+z))*W+ox;
+for(let x=0;x<RW;x++,i++){const b=i*bits,wi=(b/32)|0,of=b-wi*32;let v=w[wi]>>>of;if(of+bits>32)v|=w[wi+1]<<(32-of);v&=mask;const m=v<map.length?map[v]:0;if(m)data[base+x]=m}}
+if((y&7)==0)await pg((ri+y/RH)/RG.length,'Litematic okunuyor…')}ri++}
+return{size:[W,H,L],palette:nm,data}}
+
+function vox(buf){const v=new DataView(buf),rd=(o,n)=>[...Array(n)].map((_,i)=>v.getUint8(o+i)),xy=[];let p=8,sz=[1,1,1],pal=null;
+while(p<buf.byteLength-12){const c=String.fromCharCode(...rd(p,4)),n=v.getInt32(p+4),ch=v.getInt32(p+8),o=p+12;if(c=='MAIN'){p=o;continue}
+if(c=='SIZE')sz=[v.getInt32(o),v.getInt32(o+4),v.getInt32(o+8)];
+if(c=='XYZI'){const k=v.getInt32(o);for(let i=0;i<k;i++)xy.push(rd(o+4+i*4,4))}
+if(c=='RGBA')pal=rd(o,1024);p=o+n+ch}
+const W=sz[0],H=sz[2],L=sz[1],N=chk(W,H,L),data=new Uint16Array(N),nm=[],mp={};
+xy.forEach(([x,y,z,i])=>{if(!(i in mp)){const q=(i-1)*4;nm.push({Name:'vox:'+(pal?[0,1,2].map(j=>pal[q+j].toString(16).padStart(2,'0')).join(''):'808080'),Properties:{}});mp[i]=nm.length}
+if(x<W&&z<H&&y<L)data[(z*L+y)*W+x]=mp[i]});
+return{size:[W,H,L],palette:nm,data}}
+
+function obj(txt,Nn){const V=[],T=[];let m='obj:model';
+txt.split('\n').forEach(l=>{const a=l.trim().split(/\s+/);if(a[0]=='v')V.push(a.slice(1,4).map(Number));else if(a[0]=='usemtl')m='obj:'+a[1];else if(a[0]=='f'){const f=a.slice(1).map(s=>{const i=parseInt(s);return i<0?V.length+i:i-1});for(let i=1;i<f.length-1;i++)T.push([f[0],f[i],f[i+1],m])}});
+if(!T.length)throw Error('yüzey bulunamadı');
+const mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];V.forEach(v=>v.forEach((c,i)=>{mn[i]=Math.min(mn[i],c);mx[i]=Math.max(mx[i],c)}));
+const s=(Nn-1)/(Math.max(mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2])||1),P=V.map(v=>v.map((c,i)=>(c-mn[i])*s)),dd=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+const W=Math.round(Math.max(...P.map(p=>p[0])))+1,H=Math.round(Math.max(...P.map(p=>p[1])))+1,L=Math.round(Math.max(...P.map(p=>p[2])))+1,N=chk(W,H,L),data=new Uint16Array(N),nm=[],mp={};
+T.forEach(([a,b,c,m])=>{const A=P[a],B=P[b],C=P[c],n=Math.ceil(Math.max(dd(A,B),dd(A,C),dd(B,C))*2)+1;let id=mp[m];if(id==null){nm.push({Name:m,Properties:{}});id=nm.length;mp[m]=id}
+for(let i=0;i<=n;i++)for(let j=0;j<=n-i;j++){const u=i/n,w=j/n,q=[0,1,2].map(d=>Math.round(A[d]*(1-u-w)+B[d]*u+C[d]*w));const ix=(q[1]*L+q[2])*W+q[0];if(!data[ix])data[ix]=id}});
+return{size:[W,H,L],palette:nm,data}}
+
+async function parse(buf,name,ms,onp){const pg=mkp(onp);let b=buf;const u0=new Uint8Array(b);
+if(u0[0]==0x1f&&u0[1]==0x8b){await pg(0,'Sıkıştırma açılıyor…');b=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}
+const fn=String(name||'').toLowerCase();await pg(0.02,'Dosya çözülüyor…');let R;
+if(fn.endsWith('.vox'))R=vox(b);else if(fn.endsWith('.obj'))R=obj(new TextDecoder().decode(b),ms||64);
+else if(fn.endsWith('.schem'))R=schem(nbt(b));else if(fn.endsWith('.litematic'))R=await litematic(nbt(b),pg);else R=structNbt(nbt(b));
+const cnt=new Float64Array(R.palette.length+1),d=R.data;for(let i=0,n=d.length;i<n;i++){const v=d[i];if(v)cnt[v]++}
+const CNT={};let total=0;R.palette.forEach((q,i)=>{if(cnt[i+1]){CNT[q.Name]=(CNT[q.Name]||0)+cnt[i+1];total+=cnt[i+1]}});
+ST={size:R.size,palette:R.palette,data:R.data,cnt};await pg(1,'Okundu');
+return{size:R.size,CNT,total}}
+
+/* ---------- Önizleme kutuları (özel bloklar) ---------- */
+function boxOf(x,y,z,n,p){const cx=x+.5,cz=z+.5;
+if(n.startsWith('stair_')){const inv=p>=20,[dx,dz]=DR[inv?RI[p]:p]||[0,1];return[[cx,y+(inv?.75:.25),cz,1,.5,1],[cx+dx*.25,y+(inv?.25:.75),cz+dz*.25,dx?.5:1,.5,dz?.5:1]]}
+if(n.startsWith('slab_'))return[[cx,y+(p>=20?.75:.25),cz,1,.5,1]];
+if(n.includes('ladder')){const[dx,dz]={2:[1,0],3:[-1,0],4:[0,1],5:[0,-1]}[p]||[0,1];return[[cx+dx*.45,y+.5,cz+dz*.45,dx?.1:.9,1,dz?.1:.9]]}
+return[[cx,y+.45,cz,.9,.9,.9]]}
+
+/* ---------- Şekil kaydı (shp) ---------- */
+function shp(s){const{k,a,h,r}=s,hol=k[0]=='h',ty=k.replace('h',''),R=r+.5,out=[],ok=d=>d<=R*R&&(!hol||d>(r-.5)*(r-.5));
+for(let i=-r;i<=r;i++)for(let j=-r;j<=r;j++){
+if(ty=='cyl'){if(ok(i*i+j*j))for(let l=0;l<h;l++)out.push(a=='y'?[i,l,j]:a=='x'?[l,i,j]:[i,j,l])}
+else for(let m=ty=='do'?0:-r;m<=r;m++)if(ok(i*i+j*j+m*m))out.push([i,m,j])}
+return out}
+const shC={};const shOff=(k,r)=>{const id=k+r;return shC[id]||(shC[id]=shp({k,a:'y',h:1,r}))};
+const LM={cyl:70,hcyl:70,spr:10,hspr:10,do:20,hdo:20};
+
+/* ---------- Şekil tanıma: kubbe/küre (3B) ve silindir (her katman) ---------- */
+async function shapes(G,W,H,L,bn,out,pg){const N=G.length,WL=W*L,seen=new Uint8Array(N),cntB=new Float64Array(bn.length+1);
+for(let i=0;i<N;i++){const v=G[i];if(v)cntB[v]++}
+let q=new Int32Array(1<<16);const grow=n=>{if(n>=q.length){const nq=new Int32Array(Math.min(Math.max(q.length*2,n+1),N+1));nq.set(q);q=nq}};
+/* seen bitleri: 1=kubbe için görüldü, 2=silindir için görüldü, 4=şu anki parçanın üyesi */
+if(N<=80e6){const MAXC=20000;
+for(let s0=0;s0<N;s0++){if((s0&0xfffff)==0)await pg(0.1+0.2*s0/N,'Kubbe/küre aranıyor…');
+const n=G[s0];if(!n||seen[s0]&1||cntB[n]<30)continue;
+let qh=0,qt=0;grow(0);q[qt++]=s0;seen[s0]|=5;let x0=1e9,x1=-1,y0=1e9,y1=-1,z0=1e9,z1=-1,over=false;
+while(qh<qt){const c=q[qh++],x=c%W,y=(c/WL)|0,z=((c/W)|0)%L;
+if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;if(z<z0)z0=z;if(z>z1)z1=z;
+if(qt>MAXC)over=true;
+for(let dy=-1;dy<=1;dy++){const Y=y+dy;if(Y<0||Y>=H)continue;for(let dz=-1;dz<=1;dz++){const Z=z+dz;if(Z<0||Z>=L)continue;const rb=(Y*L+Z)*W;
+for(let dx=-1;dx<=1;dx++){const X=x+dx;if(X<0||X>=W)continue;const nk=rb+X;if(G[nk]===n&&!(seen[nk]&1)){seen[nk]|=5;grow(qt);q[qt++]=nk}}}}
+if(over&&qh>MAXC)break}
+if(!over){const cw=x1-x0+1,cd=z1-z0+1,ch=y1-y0+1;
+if(qt>=30&&cw==cd&&cw%2==1&&cw>=7){const r=(cw-1)/2,opts=ch==r+1?['do','hdo']:ch==2*r+1?['spr','hspr']:[];
+for(const k of opts){if(r>LM[k])continue;const off=shOff(k,r);if(off.length!=qt)continue;const ox=x0+r,oz=z0+r,oy=k.endsWith('spr')?y0+r:y0;let good=true;
+for(let t=0;t<off.length;t++){const p=off[t],X=ox+p[0],Y=oy+p[1],Z=oz+p[2];if(X<0||X>=W||Y<0||Y>=H||Z<0||Z>=L||G[(Y*L+Z)*W+X]!==n||!(seen[(Y*L+Z)*W+X]&4)){good=false;break}}
+if(good){for(let t=0;t<off.length;t++){const p=off[t];G[((oy+p[1])*L+(oz+p[2]))*W+ox+p[0]]=0}out.push([ox,oy,oz,`/${k} ${r} ${bn[n-1]}`]);break}}}}
+for(let t=0;t<qt;t++)seen[q[t]]&=~4}}
+/* 2) silindir / boş silindir, dikey */
+const found=new Map();
+for(let y=0;y<H;y++){
+for(let z0=0;z0<L;z0++)for(let x0=0;x0<W;x0++){const s0=(y*L+z0)*W+x0,n=G[s0];if(!n||seen[s0]&2||cntB[n]<12)continue;
+let qh=0,qt=0;grow(0);q[qt++]=s0;seen[s0]|=6;let xa=x0,xb=x0,za=z0,zb=z0;
+while(qh<qt){const c=q[qh++],x=c%W,z=((c/W)|0)%L;if(x<xa)xa=x;if(x>xb)xb=x;if(z<za)za=z;if(z>zb)zb=z;
+for(let dz=-1;dz<=1;dz++){const Z=z+dz;if(Z<0||Z>=L)continue;for(let dx=-1;dx<=1;dx++){const X=x+dx;if(X<0||X>=W)continue;const nk=(y*L+Z)*W+X;if(G[nk]===n&&!(seen[nk]&2)){seen[nk]|=6;grow(qt);q[qt++]=nk}}}}
+const cw=xb-xa+1,cd=zb-za+1;
+if(cw==cd&&cw%2==1&&cw>=5&&qt>=12&&(cw-1)/2<=LM.cyl){const r=(cw-1)/2,cx=xa+r,cz=za+r;
+for(const k of['cyl','hcyl']){const off=shOff(k,r);if(off.length!=qt)continue;let good=true;
+for(let t=0;t<off.length;t++){const p=off[t],ix=(y*L+(cz+p[2]))*W+cx+p[0];if(G[ix]!==n||!(seen[ix]&4)){good=false;break}}
+if(good){const id=k+'|'+n+'|'+cx+'|'+cz+'|'+r;let a=found.get(id);if(!a)found.set(id,a=[]);a.push(y);break}}}
+for(let t=0;t<qt;t++)seen[q[t]]&=~4}
+if((y&3)==0)await pg(0.3+0.2*y/H,'Silindir aranıyor…')}
+for(const[id,ys]of found){const[k,n,cx,cz,r]=id.split('|'),nn=+n,rr=+r,X=+cx,Z=+cz;ys.sort((a,b)=>a-b);let s=0;
+for(let i=1;i<=ys.length;i++){if(i==ys.length||ys[i]!=ys[i-1]+1){const ya=ys[s],hh=i-s,off=shOff(k,rr);
+for(let yy=ya;yy<ya+hh;yy++)for(let t=0;t<off.length;t++){const p=off[t];G[(yy*L+(Z+p[2]))*W+X+p[0]]=0}
+out.push([X,ya,Z,`/${k} y ${hh} ${rr} ${bn[nn-1]}`]);s=i}}}}
+
+/* ---------- Bloklar: yoğun diziden en büyük küp ---------- */
+async function cubes(G,W,H,L,bn,cubeOut,pg){const WL=W*L;
+for(let y=0;y<H;y++){for(let z=0;z<L;z++){const rb=(y*L+z)*W;
+for(let x=0;x<W;x++){const i=rb+x,n=G[i];if(!n)continue;
+let w=1;while(x+w<W&&G[i+w]===n)w++;if(w%2==0)w--;
+let d=1;for(;;){const zz=z+d;if(zz>=L)break;const b2=(y*L+zz)*W+x;let ok=true;for(let k=0;k<w;k++)if(G[b2+k]!==n){ok=false;break}if(!ok)break;d++}if(d%2==0)d--;
+let h=1;for(;;){const yy=y+h;if(yy>=H)break;let ok=true;for(let j=0;j<d&&ok;j++){const b2=(yy*L+(z+j))*W+x;for(let k=0;k<w;k++)if(G[b2+k]!==n){ok=false;break}}if(!ok)break;h++}
+for(let a=0;a<h;a++)for(let j=0;j<d;j++){const b2=((y+a)*L+(z+j))*W+x;for(let k=0;k<w;k++)G[b2+k]=0}
+cubeOut.push(x+((w-1)>>1),y,z+((d-1)>>1),w,h,d,n)}}
+if((y&3)==0)await pg(0.62+0.2*y/H,'Küpler birleştiriliyor…')}}
+
+/* ---------- Özel bloklar (merdiven, slab, merdiven/sandık) ---------- */
+function specials(spPos,spVal,spT,W,H,L,out){const m=new Map(),n=spPos.length;for(let i=0;i<n;i++)m.set(spPos[i],spVal[i]);
+const keys=Int32Array.from(spPos).sort(),sv=new Set(),WL=W*L;
+for(let ki=0;ki<keys.length;ki++){const k=keys[ki];if(sv.has(k))continue;const v=m.get(k),x=k%W,y=(k/WL)|0,z=((k/W)|0)%L;let best=['x',1,1,0,0];
+for(const[ax,a,b,c]of[['x',1,0,0],['y',0,1,0],['z',0,0,1]]){let Ln=1;for(;;){const X=x+a*Ln,Y=y+b*Ln,Z=z+c*Ln;if(X>=W||Y>=H||Z>=L)break;const nk=(Y*L+Z)*W+X;if(m.get(nk)===v&&!sv.has(nk))Ln++;else break}if(Ln>best[1])best=[ax,Ln,a,b,c]}
+const[ax,Ln,a,b,c]=best;for(let i=0;i<Ln;i++)sv.add((((y+b*i)*L)+(z+c*i))*W+x+a*i);
+const sp=spT[v],ls=[`/s ${sp[0]}`];if(sp[1])ls.push(`/param2 ${sp[1]}`);if(Ln>1)ls.push(`/stk ${ax} ${Ln-1}`);out.push([x,y,z,ls.join('\n')])}}
+
+/* ---------- Komutları 10000 karakterlik parçalara böl ---------- */
+function chunker(){const ch=[];let pos=[0,0,0],cur=['/1','/2'],cl=6;
+const sh=(a,b)=>{const r=[];for(let i=0;i<3;i++)if(a[i]!=b[i])r.push('/shift '+'xyz'[i]+' '+(b[i]-a[i]));return r},ln=l=>{let s=0;for(const x of l)s+=x.length+1;return s};
+return{add(t,line){let g=sh(pos,t);g.push(line);if(cl+ln(g)>10000){ch.push(cur.join('\n')+'\n');cur=['/1','/2'].concat(sh([0,0,0],pos));cl=ln(cur);g=sh(pos,t);g.push(line)}
+for(const x of g)cur.push(x);cl+=ln(g);pos=t},done(){ch.push(cur.join('\n')+'\n');return ch}}}
+
+/* ---------- Ana üretim ---------- */
+async function build(RS,o,onp,src){const pg=mkp(onp),t0=Date.now();src=src||ST;if(!src)throw Error('Önce yapı dosyası seç');o=o||{};
+const[W0,H0,L0]=src.size,pal=src.palette,data=src.data,N0=data.length,WL0=W0*L0;
+const lut=new Int32Array(pal.length+1),bn=[],bmap=new Map(),spT=[],spM=new Map();
+const bid=n=>{let i=bmap.get(n);if(!i){bn.push(n);i=bn.length;bmap.set(n,i)}return i};
+pal.forEach((q,i)=>{const n=q.Name,mt=RS[n];if(!mt)return;const pr=q.Properties||{};let sp=null;
+if(n.includes('stairs')&&mt.startsWith('stair_')){let p=FD[pr.facing];if(pr.half=='top')p=INV[p];sp=[mt,p]}
+else if(n.includes('slab')&&mt.startsWith('slab_'))sp=[mt,pr.type=='top'?20:0];
+else if(n.endsWith('ladder')&&mt.includes('ladder'))sp=[mt,LAD[pr.facing]];
+else if(n.endsWith('chest')&&mt=='chest')sp=[mt,CHF[pr.facing]];
+if(sp){const key=sp[0]+'|'+sp[1];let j=spM.get(key);if(j==null){j=spT.length;spT.push(sp);spM.set(key,j)}lut[i+1]=-(j+1)}else lut[i+1]=bid(mt)});
+let skipped=0;if(src.cnt)for(let v=1;v<=pal.length;v++)if(lut[v]===0)skipped+=src.cnt[v]||0;
+/* sınır kutusu */
+let x0=1e9,x1=-1,y0=1e9,y1=-1,z0=1e9,z1=-1;
+for(let y=0;y<H0;y++){for(let z=0;z<L0;z++){const rb=(y*L0+z)*W0;let xa=-1,xb=-1;
+for(let x=0;x<W0;x++){if(lut[data[rb+x]]!==0){xa=x;break}}
+if(xa<0)continue;for(let x=W0-1;x>=xa;x--){if(lut[data[rb+x]]!==0){xb=x;break}}
+if(xa<x0)x0=xa;if(xb>x1)x1=xb;if(y<y0)y0=y;if(y>y1)y1=y;if(z<z0)z0=z;if(z>z1)z1=z}
+if((y&15)==0)await pg(0.02*y/H0,'Sınırlar bulunuyor…')}
+if(x1<0)return null;
+const W=x1-x0+1,H=y1-y0+1,L=z1-z0+1,N=W*H*L,mir=o.mirror!==false;
+const G=bn.length<256?new Uint8Array(N):new Uint16Array(N),spPos=[],spVal=[];
+for(let y=y0;y<=y1;y++){for(let z=z0;z<=z1;z++){const rb=(y*L0+z)*W0,ob=((y-y0)*L+(z-z0))*W;
+for(let x=x0;x<=x1;x++){const l=lut[data[rb+x]];if(l===0)continue;const xc=mir?x1-x:x-x0,ix=ob+xc;if(l>0)G[ix]=l;else{spPos.push(ix);spVal.push(-l-1)}}}
+if((y&15)==0)await pg(0.02+0.04*(y-y0)/H,'Hazırlanıyor…')}
+/* önizleme: sadece dışa bakan hücreler */
+const colors=o.colors||{},cols=[],cmap=new Map(),cix=n=>{let i=cmap.get(n);if(i==null){i=cols.length;cols.push(colors[n]||'#999999');cmap.set(n,i)}return i};
+const CAP=o.cap||600000,WLn=W*L;let ex=0;
+const expo=(i,x,y,z)=>(x==0||!G[i-1])||(x==W-1||!G[i+1])||(z==0||!G[i-W])||(z==L-1||!G[i+W])||(y==0||!G[i-WLn])||(y==H-1||!G[i+WLn]);
+for(let y=0;y<H;y++)for(let z=0;z<L;z++){const rb=(y*L+z)*W;for(let x=0;x<W;x++){const i=rb+x;if(G[i]&&expo(i,x,y,z))ex++}}
+const stride=Math.max(1,Math.ceil(ex/CAP)),sp0=spPos.length;
+const cap2=Math.ceil(ex/stride)+sp0*3+8,boxes=new Float32Array(cap2*6),cidx=new Uint16Array(cap2);let nb=0,ec=0;
+for(let y=0;y<H;y++)for(let z=0;z<L;z++){const rb=(y*L+z)*W;for(let x=0;x<W;x++){const i=rb+x,v=G[i];if(v&&expo(i,x,y,z)){if(ec++%stride==0){const b=nb*6;boxes[b]=x+.5;boxes[b+1]=y+.5;boxes[b+2]=z+.5;boxes[b+3]=1;boxes[b+4]=1;boxes[b+5]=1;cidx[nb++]=cix(bn[v-1])}}}}
+for(let s=0;s<sp0&&nb<cap2-3;s++){const k=spPos[s],sp=spT[spVal[s]],x=k%W,y=(k/WLn)|0,z=((k/W)|0)%L,ci2=cix(sp[0]);for(const q of boxOf(x,y,z,sp[0],sp[1])){if(nb>=cap2)break;const b=nb*6;boxes[b]=q[0];boxes[b+1]=q[1];boxes[b+2]=q[2];boxes[b+3]=q[3];boxes[b+4]=q[4];boxes[b+5]=q[5];cidx[nb++]=ci2}}
+const SI=[];if(o.shapes!==false&&N<=120e6)await shapes(G,W,H,L,bn,SI,async(f,m)=>pg(f,m));
+const cubeOut=[];await cubes(G,W,H,L,bn,cubeOut,pg);
+const SPI=[];specials(spPos,spVal,spT,W,H,L,SPI);
+await pg(0.85,'Komutlar yazılıyor…');
+const C=chunker();let nCmd=0;
+for(const s of SI){C.add([s[0],s[1],s[2]],s[3]);nCmd++}
+for(let i=0;i<cubeOut.length;i+=7){const w=cubeOut[i+3],h=cubeOut[i+4],d=cubeOut[i+5],n=bn[cubeOut[i+6]-1];C.add([cubeOut[i],cubeOut[i+1],cubeOut[i+2]],w==1&&h==1&&d==1?'/s '+n:'/cube '+w+' '+h+' '+d+' '+n);nCmd++;if((i%70000)==0)await ym()}
+for(const s of SPI){C.add([s[0],s[1],s[2]],s[3]);nCmd++}
+const chunks=C.done();await pg(1,'Bitti');
+return{chunks,boxes:boxes.subarray(0,nb*6).slice(),cidx:cidx.subarray(0,nb).slice(),cols,stats:{dims:[W,H,L],skipped,nShapes:SI.length,nCubes:cubeOut.length/7,nSpecial:SPI.length,nCmd,previewCut:stride>1,previewBoxes:nb,ms:Date.now()-t0}}}
+
+/* ---------- Basit yardımcılar (Şekiller sekmesi için) ---------- */
+function chunkItems(items){const C=chunker();for(const it of items)C.add(it.t,it.line);return C.done()}
+
+return{parse,build,chunkItems,shp,boxOf,LIM:LM}
+})();
+
+</script>
+<script>
+const $=id=>document.getElementById(id);
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const SEED='concrete_white:d9dcdc concrete_grey:7f8283 concrete_dark_grey:3d4044 concrete_black:161619 concrete_red:a02722 concrete_orange:e06100 concrete_yellow:f1af15 concrete_green:5e7c16 concrete_dark_green:495b24 concrete_cyan:157788 concrete_blue:2c2e8f concrete_violet:64209c concrete_magenta:a9309f concrete_pink:d5658f concrete_brown:603c20 stone:7d7d7d stonebrick:767676 cobble:838383 amethyst_block:9b6fc4 calcite_block:e0e0d8 basalt_block:4a4a4e pine:c4a56a birch:d4c08c acacia:b0572f jungle_wood:6f4d2f jungle_tree:43301c birch_tree:d9d3bd coalblock:222226 sand:dbcf9e sandstone:d2c58b snow:f5fafa ice:9bc3f0 packedice:7fa7e0 obsidian:1f1630 steelblock:c9ccd0 diamondblock:6ee7e0 cracked_white:dcdcd2 carved_dark_green:2f5a3a glass_magenta:d060c8 lightstone_gray_off:cfcfcf stair_concrete_concrete_violet:64209c slab_concrete_concrete_violet:64209c ladder:a8793a chest:8a5a2b';
+/* ====== BURAYA YENİ BLOKLARI EKLE ======
+   Biçim: blok_adi=renkhex  (boşlukla ayır). Renk yazmazsan adından otomatik bulunur.
+   Örnek: SEED_EXTRA="concrete_lime=70b919 gold_block=f9d23c quartz_block"  */
+const SEED_EXTRA="quartz=ebe5de quartz_block_pink=e1abba quartz_block_yellow=eecd84 quartz_block_green=acb684 quartz_block_violet=ae8cc0 quartz_block_black=8b8885 quartz_block_blue=9593ba quartz_block_grey=bab8b5 apple=9c7a4a junglewood=6f4d2f cherry_blossom=e3b5ad glowstone=d8a95e stonebrickcracked=6e6e6e amethyst_lamp_off=8a62b8 sandstonebrick=d0c386 cherry_blossom_tree=4a2f3a quartz_pillar_pink=dea9b6 quartz_pillar_yellow=ebca7f quartz_pillar_green=a9b380 quartz_pillar_violet=ac8abc quartz_pillar_black=888581 quartz_pillar_blue=9290b6 quartz_pillar_grey=b8b6b1 quartz_pillar=e6e0d6 quartz_chiseled_pink=dda7b4 quartz_chiseled_grey=b6b4af quartz_chiseled_violet=aa88ba quartz_chiseled_blue=918eb4 quartz_chiseled_black=87837f quartz_chiseled=e3ddd3 quartz_chiseled_green=a7b17e quartz_chiseled_yellow=e9c87e brick_light=b4665a brick_dark=7a3a32 brick_color=a05a4a brick=96534a stair_concrete_concrete_red=a02722 stair_concrete_concrete_blue=2c2e8f stair_concrete_concrete_green=5e7c16 stair_concrete_concrete_dark_green=495b24 stair_concrete_concrete_yellow=f1af15 stair_concrete_concrete_pink=d5658f stair_concrete_concrete_dark_grey=3d4044 stair_concrete_concrete_grey=7f8283 stair_concrete_concrete_orange=e06100 stair_concrete_concrete_magenta=a9309f stair_concrete_concrete_cyan=157788 stair_concrete_concrete_brown=603c20 stair_concrete_concrete_white=d9dcdc stair_concrete_concrete_black=161619 slab_concrete_concrete_red=a02722 slab_concrete_concrete_blue=2c2e8f slab_concrete_concrete_green=5e7c16 slab_concrete_concrete_dark_green=495b24 slab_concrete_concrete_yellow=f1af15 slab_concrete_concrete_pink=d5658f slab_concrete_concrete_dark_grey=3d4044 slab_concrete_concrete_grey=7f8283 slab_concrete_concrete_orange=e06100 slab_concrete_concrete_magenta=a9309f slab_concrete_concrete_cyan=157788 slab_concrete_concrete_brown=603c20 slab_concrete_concrete_white=d9dcdc slab_concrete_concrete_black=161619 glass_red=bc6864 glass_blue=6b6db1 glass_pink=e293b1 glass_green=8ea35c glass_yellow=f5c75b glass_dark_green=808c66 glass_cyan=5ba0ac glass_grey=a5a8a8 glass_dark_grey=77797c glass_violet=9263ba glass_orange=e9904c glass_brown=907663 glass_black=5c5c5e glass_white=e4e6e6 glass=cfe8f0 lightstone_red_off=b3524e lightstone_blue_off=5658a5 lightstone_green_off=7e9645 lightstone_yellow_off=f4bf44 lightstone_grey_off=999b9c lightstone_dark_grey_off=646669 lightstone_black_off=454547 lightstone_white_off=e1e3e3 lightstone_pink_off=dd84a5 lightstone_brown_off=80634d lightstone_cyan_off=4492a0 lightstone_dark_green_off=6d7c50 lightstone_magenta_off=ba59b2 lightstone_orange_off=e68133 lightstone_violet_off=834db0 carved_cyan=126574 carved_black=131315 carved_white=b8bbbb carved_blue=25277a carved_pink=b5567a carved_violet=551b85 carved_magenta=902987 carved_dark_grey=34363a carved_green=506913 carved_grey=6c6e6f carved_yellow=cd9512 carved_orange=be5200 carved_brown=52331b carved_red=88211d sandstonecarved=cfc17f sandstonesmooth=dacd96 redsand=be6621 redsandstone=b4622a redsandstonesmooth=bd6a2c redsandstonecarved=ae5f2a brick_snow_inv=e8eeee cobble_inv=838383 sandstone_inv=d2c58b button_stone_off=7d7d7d lantern_with_handle_off=4a4a4a gravel_path=8a8683 cobble_path=757575 wood_pedestal=a67c52 stone_pedestal=8d8d8d moss_block=596d2d flower_bush_leaves=5b9a45 bar_flat=9a9a9a cave_vine_var_1=6b8e23 vine=3e7a2a ladder_ice=a5c8f0 ladder_pine_wood=b0683c grill_bar=6b6b6b blue_tile=3a6fb0 white_blue_tile=9fc3e6 white_tile=e6e9ea apiary=c9a227 composter:barrel=6f4e2a campfire=8a4b1c chain_steel=8f969c chain_gold=d4af37 chain_copper=b87333 hopper=4a4a4a gate_pine_wood=b0683c gate_birch_wood=d6c28a gate_wood=9c8049 fence_ice=a5c8f0 fence_pine_wood=b0683c fence_birch_wood=d6c28a empty=bfbfbf lightstone_off=a8a07a glueblock=cfd48e slimeblock=6fbf4a ancient_portalstone=4a3a6a stripped_wood:apple=b08c5a stripped_wood:junglewood=86603c bamboo_wood=d1b85a dirt_with_swamp_grass=56602f workbench_pine_wood=a96f3f workbench_acacia_wood=a8512f workbench_birch_wood=c9b56f workbench=8f6a3a hardened_clay:white=d1b2a1 hardened_clay:black=251710 hardened_clay:blue=4a3b5b hardened_clay:red=8f3d2e hardened_clay:green=4c532a hardened_clay:yellow=ba8523 hardened_clay:orange=a15325 hardened_clay:pink=a14e4e hardened_clay:magenta=95586c mushroom_caves:dirt=5a4636 dirt_with_grass=6a7f3a leaves=3b7a2e smoother_basalt=4a4a52 autumn:acacia_bush_leaves=b86a22 autumn:acacia_leaves=c27a2e apple_leaves=4f8a35 autumn:birch_leaves=d9b23a autumn:dirt_with_grass=8b7a2b palm_leaves=4c9a3c palm_tree=9a7d52 honeycomb_block=e8a83a acacia_bush_leaves=6a8a3a default:acacia_leaves=7a9a3c acacia_tree=6a5849 default:birch_leaves=7fa845 default:acacia_wood=a8512f birck_snow=e8eeee dirt_with_dry_grass=a29a52 mossycobble=6f7f62 pine_tree=4b3621 jungleleaves=2f7a1f pine_needles=2d5a35 pine_bush_needles=3a6a3d mandarin_bush_leaves=6a8f2a dragonhide_block_fire_green=2f6a3a dragonhide_block_fire_red=9a2a22 dragonhide_block_ice_light=a9d7e8 dragonhide_block_ice_silvver=c0c8d0 dragonhide_block_ice_slate=5c6b78 dragonhide_block_ice_white=e6f0f5 dragonhide_block_fire=8f3322 dragonhide_block_ice=7aaed0 dragonhide_block_fire_gold=c9a227 dragonhide_block_fire_brown=6a3a22 dragonhide_block_black=1c1c20 stonebrickmossy=6f7f60 stonebrickcarved=7a7a7a cracked_red=8d221e cracked_blue=27287e cracked_green=536d13 cracked_dark_green=405020 cracked_grey=707273 cracked_dark_grey=36383c cracked_black=131316 cracked_brown=54351c cracked_pink=bb597e cracked_yellow=d49a12 cracked_orange=c55500 cracked_magenta=952a8c cracked_violet=581c89 watermelon_fruit=5a8a3a pumpkin_fruit=d9781e straw=d9b84a stone_scorched=3f3a38 stone_frozen=9fc0d0 dragonstone_bricks_ice=6fa0c8 dragonstone_bricks_fire=8f3a24 terracotta_violet=764656 terracotta_black=251710 terracotta_white=d1b2a1 terracotta_blue=4a3b5b terracotta_red=8f3d2e terracotta_pink=a14e4e terracotta_magenta=95586c terracotta_green=677535 terracotta_grey=876b62 terracotta_yellow=ba8523 terracotta_dark_grey=392923 terracotta_dark_green=4c532a terracotta_orange=a15325 terracotta_brown=4d3323 wool:white=e9e9e9 wool:grey=8f8f8f wool:dark_grey=474747 wool:black=1d1d1d wool:violet=7a2fb0 wool:blue=2b3fb0 wool:cyan=2fb0b0 wool:dark_green=2a7a2a wool:green=6fd02a wool:yellow=f2dc2f wool:brown=6b3d1b wool:orange=f08a23 wool:red=c62d2d wool:magenta=cf32a8 wool:pink=f2a0b6 dirt=866043";
+const SEEDV=5;
+const COLORFIX={pine:'#c4a56a',apple:'#9c7a4a',junglewood:'#6f4d2f',jungle_wood:'#6f4d2f','stripped_wood:apple':'#b08c5a','stripped_wood:junglewood':'#86603c',acacia:'#b0572f',birch:'#d4c08c'};
+const WRD=w=>new RegExp('(?:^|[^a-z])(?:'+w+')(?:[^a-z]|$)');
+const GW=[[WRD('dark_gray'),'3d4044'],[WRD('light_gray|silver'),'9d9d97'],[WRD('gray'),'7f8283'],[WRD('dark_green'),'495b24'],[WRD('dark_blue|navy'),'1f2a6b'],[WRD('light_blue|sky|aqua'),'3ab3da'],[WRD('lime'),'70b919'],[WRD('white'),'d9dcdc'],[WRD('black'),'161619'],[WRD('magenta'),'a9309f'],[WRD('violet'),'64209c'],[WRD('purple'),'792aac'],[WRD('pink'),'d5658f'],[WRD('orange'),'e06100'],[WRD('yellow'),'f1af15'],[WRD('gold'),'f9d23c'],[WRD('green'),'5e7c16'],[WRD('cyan|teal'),'157788'],[WRD('blue'),'2c2e8f'],[WRD('brown'),'603c20'],[WRD('red'),'a02722'],[WRD('tan|beige|cream'),'d6c28a']];
+function hsl2hex(h,s,l){s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));return'#'+[f(0),f(8),f(4)].map(x=>Math.round(x*255).toString(16).padStart(2,'0')).join('')}
+function guessColor(name){const n=String(name||'').toLowerCase().replace('minecraft:','').replace(/grey/g,'gray').trim();
+if(!n)return'#808080';
+for(const[r,h]of GW)if(r.test(n))return'#'+h;
+try{const h=mcColor(n);if(h)return h}catch(e){}
+let x=0;for(const ch of n)x=(x*31+ch.charCodeAt(0))>>>0;return hsl2hex(x%360,55,50)}
+
+const seed=()=>{const o=[],hv=new Set(),hx=c=>/^[0-9a-f]{6}$/i.test(c||''),add=(n,c)=>{if(!n||hv.has(n))return;hv.add(n);o.push({n,c:hx(c)?'#'+c:guessColor(n),on:1})};
+SEED.split(/\s+/).forEach(t=>{if(t){const[n,c]=t.split(':');add(n,c)}});
+SEED_EXTRA.split(/\s+/).forEach(t=>{if(t){const i=t.lastIndexOf('=');add(i>0?t.slice(0,i):t,i>0?t.slice(i+1):'')}});return o};
+let BL=LS.get('wb_blocks',null);if(!BL){BL=seed();LS.set('wb_blocks',BL);LS.set('wb_seedv',SEEDV)}
+if(LS.get('wb_seedv',0)<SEEDV){const h=new Set(BL.map(b=>b.n));seed().forEach(b=>{if(!h.has(b.n)){h.add(b.n);BL.push(b)}});BL.forEach(b=>{if(COLORFIX[b.n])b.c=COLORFIX[b.n]});LS.set('wb_blocks',BL);LS.set('wb_seedv',SEEDV)}
+const kind=n=>/^(stair|slab)_/.test(n)||n=='ladder'||n=='chest'?'o':'b';
+const colOf=n=>(BL.find(b=>b.n==n)||{}).c||'#999999';
+const toks=v=>String(v||'').toLowerCase().split(/\s+/).filter(Boolean);
+const hit=(n,tk)=>tk.every(k=>n.toLowerCase().includes(k));
+const sv=()=>{LS.set('wb_blocks',BL);rbl()};
+function rbl(noPq){const tk=toks($('bq').value);let h='',c=0;
+BL.forEach((b,i)=>{if(tk.length&&!hit(b.n,tk))return;c++;h+=`<tr><td><input type="color" value="${b.c}" data-c="${i}"></td><td>${esc(b.n)}${kind(b.n)=='o'?' <span class="m">(özel)</span>':''}</td><td><label><input type="checkbox" data-o="${i}" ${b.on?'checked':''}> aktif</label></td><td><button data-d="${i}">Sil</button></td></tr>`});
+$('bt').innerHTML=h||'<tr><td class="m">Bu aramada blok yok.</td></tr>';$('bcn').textContent=c+' / '+BL.length+' blok';
+$('dl').innerHTML=BL.map(b=>`<option value="${esc(b.n)}">`).join('');if(!noPq)rpq()}
+$('bq').oninput=()=>rbl(true);
+$('bt').onchange=e=>{const t=e.target;if(t.dataset.c!=null)BL[t.dataset.c].c=t.value;if(t.dataset.o!=null)BL[t.dataset.o].on=t.checked?1:0;LS.set('wb_blocks',BL);rpq()};
+$('bt').onclick=e=>{const i=e.target.dataset.d;if(i!=null&&confirm(BL[i].n+' silinsin mi?')){BL.splice(i,1);sv()}};
+let bcT=false;$('bc').oninput=()=>{bcT=true};$('bn').oninput=()=>{if(!bcT)$('bc').value=guessColor($('bn').value)};
+$('ba').onclick=()=>{const n=$('bn').value.trim().toLowerCase().replace(/\s+/g,'_');if(!n)return;const c=bcT?$('bc').value:guessColor(n);const i=BL.findIndex(b=>b.n==n);if(i>=0)BL.splice(i,1);BL.unshift({n,c,on:1});$('bn').value='';bcT=false;$('bc').value='#808080';sv()};
+$('bs').onclick=()=>{const h=new Set(BL.map(b=>b.n));seed().forEach(b=>{if(!h.has(b.n)){h.add(b.n);BL.push(b)}});sv()};
+$('be').onclick=()=>$('bx').value=JSON.stringify(BL);
+$('bi').onclick=()=>{try{JSON.parse($('bx').value).forEach(b=>{if(!b.n)return;const i=BL.findIndex(x=>x.n==b.n);if(i>=0)BL.splice(i,1);BL.unshift({n:b.n,c:b.c||guessColor(b.n),on:b.on===0?0:1})});sv()}catch(e){alert('JSON okunamadı')}};
+/* damlalık: resimden renk al */
+(function(){const ec=$('ec'),x=ec.getContext('2d',{willReadFrequently:true});
+$('ef').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const k=Math.min(1,640/im.width);ec.width=Math.round(im.width*k);ec.height=Math.round(im.height*k);x.drawImage(im,0,0,ec.width,ec.height);ec.hidden=false;$('eh').textContent='Resme dokun.'};im.src=URL.createObjectURL(f)};
+ec.onpointerup=e=>{const r=ec.getBoundingClientRect(),px=Math.round((e.clientX-r.left)*ec.width/r.width),py=Math.round((e.clientY-r.top)*ec.height/r.height);
+const d=x.getImageData(Math.max(0,px-2),Math.max(0,py-2),5,5).data;let R=0,G=0,B=0,n=0;for(let i=0;i<d.length;i+=4){R+=d[i];G+=d[i+1];B+=d[i+2];n++}
+const h='#'+[R,G,B].map(v=>Math.round(v/n).toString(16).padStart(2,'0')).join('');$('bc').value=h;bcT=true;$('eh').textContent='Seçilen renk: '+h+' → yukarıya yazıldı. Blok adını yazıp "Ekle / Güncelle"ye bas.'}})();
+/* 2D sekmesi: aranabilir blok listesi */
+function rpq(){const tk=toks($('pq').value);let h='',c=0,tot=0;
+BL.forEach((b,i)=>{if(kind(b.n)!='b')return;tot++;if(tk.length&&!hit(b.n,tk))return;c++;if(c>250)return;h+=`<tr><td><input type="checkbox" data-p="${i}" ${b.on?'checked':''}></td><td><span class="sw" style="background:${b.c}"></span></td><td>${esc(b.n)}</td></tr>`});
+$('pqt').innerHTML=h||'<tr><td class="m">Bu aramada blok yok.</td></tr>';rpc(c>250?' · ilk 250 gösteriliyor, aramayı daralt':'')}
+function rpc(x){const a=BL.filter(b=>b.on&&kind(b.n)=='b').length;$('pqc').textContent='Resimde kullanılacak aktif blok: '+a+(x||'')}
+$('pq').oninput=rpq;
+$('pqt').onchange=e=>{const i=e.target.dataset.p;if(i!=null){BL[i].on=e.target.checked?1:0;LS.set('wb_blocks',BL);rbl(true);rpc()}};
+const vis2=()=>{const tk=toks($('pq').value);return BL.filter(b=>kind(b.n)=='b'&&(!tk.length||hit(b.n,tk)))};
+$('pq1').onclick=()=>{vis2().forEach(b=>b.on=1);sv()};
+$('pq0').onclick=()=>{vis2().forEach(b=>b.on=0);sv()};
+$('pqo').onclick=()=>{const v=new Set(vis2());BL.forEach(b=>{if(kind(b.n)=='b')b.on=v.has(b)?1:0});sv()};
+rbl();
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.add('off'));b.classList.remove('off');['tb','tp','ts','tc'].forEach(t=>$(t).hidden=t!=b.dataset.t)});
+/* blok seçici (arama pencereli) */
+let pkRes=null;
+function pickBlock(o){return new Promise(res=>{pkRes=res;const q=$('pkq'),l=$('pkl');$('pkt').textContent=o.title||'Blok seç';$('pkm').hidden=false;q.value='';
+const items=(o.extra||[]).concat(o.list.map(n=>[n,n]));
+const draw=()=>{const tk=toks(q.value);let c=0,h='';for(const[v,t]of items){if(tk.length&&!hit(t,tk))continue;if(++c>300)break;const col=(v=='auto'||v=='skip')?'transparent':colOf(v);h+=`<div class="pi${v==o.current?' cur':''}" data-v="${esc(v)}"><span class="sw" style="background:${col}"></span>${esc(t)}</div>`}l.innerHTML=h||'<div class="m" style="padding:8px">Sonuç yok. Bloklar sekmesinde ekleyebilirsin.</div>'};
+q.oninput=draw;draw();l.scrollTop=0;setTimeout(()=>q.focus(),50)})}
+function pkClose(v){$('pkm').hidden=true;const r=pkRes;pkRes=null;if(r)r(v)}
+$('pkl').onclick=e=>{const d=e.target.closest('.pi');if(d)pkClose(d.dataset.v)};
+$('pkx').onclick=()=>pkClose(null);$('pkm').onclick=e=>{if(e.target==$('pkm'))pkClose(null)};
+
+// viewer
+const cv=$('cv'),st=$('st');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true}),S=new THREE.Scene(),C=new THREE.PerspectiveCamera(50,1,.05,100000);
+S.add(new THREE.AmbientLight(0xffffff,.7));const Ld=new THREE.DirectionalLight(0xffffff,.8);Ld.position.set(-30,80,-40);S.add(Ld);
+let T=new THREE.Vector3(),Dd=60,yaw=.4,pit=.3,mesh=null,HM=null;
+function cam(){C.position.set(T.x+Dd*Math.sin(yaw)*Math.cos(pit),T.y+Dd*Math.sin(pit),T.z-Dd*Math.cos(yaw)*Math.cos(pit));C.near=Math.max(.02,Dd*.02);C.far=Math.max(5000,Dd*100);C.updateProjectionMatrix();C.lookAt(T);R.render(S,C)}
+function rs(){R.setSize(cv.clientWidth,cv.clientHeight,false);C.aspect=cv.clientWidth/cv.clientHeight;C.updateProjectionMatrix();cam()}
+addEventListener('resize',rs);
+const P=new Map(),clz=v=>Math.min(20000,Math.max(.3,v));
+function panBy(dx,dy){C.updateMatrixWorld(true);const k=2*Dd*Math.tan(C.fov*Math.PI/360)/Math.max(1,cv.clientHeight),r=new THREE.Vector3().setFromMatrixColumn(C.matrixWorld,0),u=new THREE.Vector3().setFromMatrixColumn(C.matrixWorld,1);T.addScaledVector(r,-dx*k).addScaledVector(u,dy*k)}
+cv.onpointerdown=e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY])};
+cv.onpointerup=cv.onpointercancel=e=>{P.delete(e.pointerId)};
+cv.oncontextmenu=e=>e.preventDefault();
+cv.onpointermove=e=>{const o=P.get(e.pointerId);if(!o)return;
+if(P.size==1){const dx=e.clientX-o[0],dy=e.clientY-o[1];if((e.buttons&2)||e.shiftKey)panBy(dx,dy);else{yaw-=dx*.008;pit=Math.max(-1.5,Math.min(1.5,pit+dy*.008))}P.set(e.pointerId,[e.clientX,e.clientY])}
+else if(P.size==2){const a0=[...P.values()];P.set(e.pointerId,[e.clientX,e.clientY]);const a1=[...P.values()],md=a=>[(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2],ds=a=>Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]),m0=md(a0),m1=md(a1),d0=ds(a0),d1=ds(a1);
+if(d0>5&&d1>5)Dd=clz(Dd*d0/d1);panBy(m1[0]-m0[0],m1[1]-m0[1])}
+else P.set(e.pointerId,[e.clientX,e.clientY]);
+cam()};
+cv.onwheel=e=>{e.preventDefault();Dd=clz(Dd*Math.exp(e.deltaY*.0015));cam()};
+$('vr').onclick=()=>{if(!HM)return;T.copy(HM.T);Dd=HM.Dd;yaw=HM.yaw;pit=HM.pit;cam()};
+
+/* ---- çıktı: parçalar, ön izleme ---- */
+let CH=[],shown=0;const PG=20;
+const prg=$('prg');
+function setP(f,m){if(m)st.textContent=m+(f>=0&&f<1?' %'+Math.round(f*100):'');prg.hidden=!(f>=0&&f<1);prg.value=f}
+function showMore(){const out=$('out');for(let i=shown;i<Math.min(CH.length,shown+PG);i++){const t=CH[i],d=document.createElement('div');d.className='ch';
+d.innerHTML=`<div class="sp"><b>Parça ${i+1}/${CH.length} (${t.length} karakter)</b><button>Kopyala</button></div><textarea readonly></textarea>`;d.querySelector('textarea').value=t;
+d.querySelector('button').onclick=async e=>{const ta=d.querySelector('textarea');try{await navigator.clipboard.writeText(t)}catch(_){ta.select();document.execCommand('copy')}e.target.textContent='Kopyalandı';setTimeout(()=>e.target.textContent='Kopyala',1500)};out.appendChild(d)}
+shown=Math.min(CH.length,shown+PG);const mo=$('more');mo.innerHTML='';
+if(shown<CH.length){const b=document.createElement('button');b.textContent='Sonraki '+Math.min(PG,CH.length-shown)+' parçayı göster ('+shown+'/'+CH.length+')';b.onclick=showMore;mo.appendChild(b)}}
+function finishPacked(res,v){CH=res.chunks;
+if(mesh){S.remove(mesh);mesh.geometry.dispose();mesh.material.dispose();mesh=null}
+const n=res.cidx.length,bxs=res.boxes,cl=res.cols.map(h=>new THREE.Color(h));
+mesh=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshLambertMaterial(),Math.max(1,n));
+const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),p=new THREE.Vector3(),s=new THREE.Vector3();
+for(let i=0;i<n;i++){const b=i*6;p.set(-bxs[b],bxs[b+1],bxs[b+2]);s.set(bxs[b+3]*.998,bxs[b+4]*.998,bxs[b+5]*.998);M.compose(p,Q,s);mesh.setMatrixAt(i,M);mesh.setColorAt(i,cl[res.cidx[i]]||cl[0]||new THREE.Color('#999'))}
+mesh.count=n;mesh.frustumCulled=false;S.add(mesh);
+const[W,H,L]=res.stats.dims,mx=[W,H,L];T.set(-mx[0]/2,mx[1]/2,mx[2]/2);Dd=Math.max(...mx)*1.3+6;yaw=v==2?.5:0;pit=v==1?1.2:v==2?.3:.05;HM={T:T.clone(),Dd,yaw,pit};cam();
+const x=res.stats,chars=CH.reduce((a,c)=>a+c.length,0);
+st.textContent=`${x.nCmd} komut · ${CH.length} parça · ${chars} karakter · ${W}×${H}×${L} blok`+(x.nShapes?` · ${x.nShapes} şekil komutu`:'')+(x.skipped?` · atlanan ${x.skipped} blok`:'')+` · ${(x.ms/1000).toFixed(1)} sn`+(x.previewCut?' · ön izleme sadeleştirildi (komutlar eksiksiz)':'');
+$('out').innerHTML='';shown=0;showMore()}
+/* ---- çalıştırıcı: büyük işleri arka planda (Web Worker) yapar, olmazsa sayfada parça parça ---- */
+const CORE_SRC=document.getElementById('core').textContent;
+let WK=null,WKtried=false,reqId=0;const pend=new Map();
+function worker(){if(WKtried)return WK;WKtried=true;
+try{const src=CORE_SRC+`
+self.onmessage=async e=>{const m=e.data,pp=(f,t)=>self.postMessage({id:m.id,t:'p',f:f,m:t});try{let r;
+if(m.cmd=='parse')r=await CORE.parse(m.buf,m.name,m.ms,pp);else r=await CORE.build(m.RS,m.o,pp,m.src);
+self.postMessage({id:m.id,t:'r',r:r})}catch(err){self.postMessage({id:m.id,t:'e',m:String(err&&err.message||err)})}};`;
+const w=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));
+w.onmessage=e=>{const m=e.data,p=pend.get(m.id);if(!p)return;if(m.t=='p'){p.onp&&p.onp(m.f,m.m)}else{pend.delete(m.id);m.t=='r'?p.res(m.r):p.rej(new Error(m.m))}};
+w.onerror=ev=>{WK=null;const er=new Error('worker');er.wkfail=true;pend.forEach(p=>p.rej(er));pend.clear()};
+WK=w}catch(e){WK=null}return WK}
+async function call(cmd,pl,onp){const w=worker();
+if(w){try{return await new Promise((res,rej)=>{const id=++reqId;pend.set(id,{res,rej,onp});w.postMessage(Object.assign({id,cmd},pl))})}catch(e){if(!(e&&e.wkfail))throw e}}
+return cmd=='parse'?CORE.parse(pl.buf,pl.name,pl.ms,onp):CORE.build(pl.RS,pl.o,onp,pl.src)}
+const colMap=()=>{const o={};BL.forEach(b=>o[b.n]=b.c);return o};
+let busy=false;
+async function run(btn,fn){if(busy)return;busy=true;if(btn)btn.disabled=true;try{await fn()}catch(err){prg.hidden=true;const m=String(err&&err.message||err);st.textContent='Hata: '+(/allocation|memory|Array buffer/i.test(m)?'Bellek yetmedi. Daha küçük bir dosya dene.':m)}finally{busy=false;if(btn)btn.disabled=false}}
+/* ---- 2D resim ---- */
+let IM=null;$('pf').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{IM=im;st.textContent='Resim yüklendi ('+im.width+'×'+im.height+'). Üret\'e basmadan önce aşağıdan kullanılacak blokları seçebilirsin.'};im.src=URL.createObjectURL(f)};
+function lab(h){let v=labC.get(h);if(v)return v;const[r,g,b]=rgb(h).map(c=>{c/=255;return c>.04045?Math.pow((c+.055)/1.055,2.4):c/12.92});return lab3(r,g,b,h)}
+const labC=new Map();
+function lab3(r,g,b,key){let x=(r*.4124+g*.3576+b*.1805)/.95047,y=r*.2126+g*.7152+b*.0722,z=(r*.0193+g*.1192+b*.9505)/1.08883;const f=t=>t>.008856?Math.cbrt(t):7.787*t+16/116;x=f(x);y=f(y);z=f(z);const v=[116*y-16,500*(x-y),200*(y-z)];if(key)labC.set(key,v);return v}
+const lin=c=>{c/=255;return c>.04045?Math.pow((c+.055)/1.055,2.4):c/12.92};
+$('pg').onclick=()=>run($('pg'),async()=>{if(!IM){st.textContent='Önce resim seç.';return}
+const act=BL.filter(b=>b.on&&kind(b.n)=='b');if(!act.length){st.textContent='Aktif blok yok. Aşağıdaki listeden blok seç.';return}
+const pal=act.map(b=>({n:b.n,l:lab(b.c)})),N=+$('pr').value,land=IM.width>=IM.height,W=land?N:Math.max(1,Math.round(N*IM.width/IM.height)),H=land?Math.max(1,Math.round(N*IM.height/IM.width)):N;
+const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingEnabled=true;x.drawImage(IM,0,0,W,H);const px=x.getImageData(0,0,W,H).data,wall=$('pd').value=='w';
+const data=new Uint16Array(W*H),cache=new Map(),used=new Map(),names=[];
+for(let r=0;r<H;r++)for(let q=0;q<W;q++){const o=(r*W+q)*4;if(px[o+3]<128)continue;const key=px[o]<<16|px[o+1]<<8|px[o+2];let bi=cache.get(key);
+if(bi==null){const L=lab3(lin(px[o]),lin(px[o+1]),lin(px[o+2]));let bd=1e9;bi=0;for(let i=0;i<pal.length;i++){const p=pal[i].l,d=(p[0]-L[0])**2+(p[1]-L[1])**2+(p[2]-L[2])**2;if(d<bd){bd=d;bi=i}}cache.set(key,bi)}
+let id=used.get(bi);if(id==null){names.push({Name:pal[bi].n,Properties:{}});id=names.length;used.set(bi,id)}data[(H-1-r)*W+q]=id}
+const RS={};names.forEach(q=>RS[q.Name]=q.Name);
+const src={size:wall?[W,H,1]:[W,1,H],palette:names,data,cnt:null};
+const res=await call('build',{RS,o:{mirror:false,shapes:false,colors:colMap()},src},setP);prg.hidden=true;
+if(!res){st.textContent='Resimde uygun piksel yok.';return}finishPacked(res,wall?0:1)});
+/* ---- 3D yapı: Minecraft blok adına bakarak eşleme ---- */
+const GC={white:'white',orange:'orange',magenta:'magenta',light_blue:'cyan',yellow:'yellow',lime:'green',pink:'pink',gray:'dark_grey',light_gray:'grey',cyan:'cyan',purple:'violet',blue:'blue',brown:'brown',green:'dark_green',red:'red',black:'black'};
+const DNAME={oak_planks:'apple',spruce_planks:'pine',birch_planks:'birch',jungle_planks:'junglewood',acacia_planks:'acacia',cherry_planks:'cherry_blossom',bamboo_planks:'bamboo_wood',stone:'stone',dirt:'dirt',coarse_dirt:'dirt',cobblestone:'cobble',stone_bricks:'stonebrick',mossy_stone_bricks:'stonebrickmossy',cracked_stone_bricks:'stonebrickcracked',chiseled_stone_bricks:'stonebrickcarved',mossy_cobblestone:'mossycobble',glowstone:'glowstone',snow_block:'snow',sand:'sand',red_sand:'redsand',sandstone:'sandstone',red_sandstone:'redsandstone',smooth_sandstone:'sandstonesmooth',smooth_red_sandstone:'redsandstonesmooth',chiseled_sandstone:'sandstonecarved',chiseled_red_sandstone:'redsandstonecarved',bricks:'brick',glass:'glass',quartz_block:'quartz',quartz_pillar:'quartz_pillar',chiseled_quartz_block:'quartz_chiseled',hay_block:'straw',honeycomb_block:'honeycomb_block',slime_block:'slimeblock',obsidian:'obsidian',iron_block:'steelblock',melon:'watermelon_fruit',pumpkin:'pumpkin_fruit',grass_block:'dirt_with_grass',moss_block:'moss_block',smooth_basalt:'smoother_basalt',amethyst_block:'amethyst_block',calcite:'calcite_block',coal_block:'coalblock',ice:'ice',packed_ice:'packedice',diamond_block:'diamondblock'};
+const FAMRE=/^(light_blue|light_gray|white|orange|magenta|yellow|lime|pink|gray|cyan|purple|blue|brown|green|red|black)_(wool|concrete|terracotta|stained_glass)$/;
+function direct(s){let c=DNAME[s];if(!c){const m=s.match(FAMRE);if(m){const g=GC[m[1]];c=m[2]=='wool'?'wool:'+g:m[2]=='concrete'?'concrete_'+g:m[2]=='terracotta'?'terracotta_'+g:'glass_'+g}}
+return c&&BL.some(b=>b.n==c&&b.on)?c:null}
+const DM={'minecraft:purpur_block':'amethyst_block','minecraft:purpur_pillar':'concrete_violet','minecraft:end_stone_bricks':'sandstone','minecraft:magenta_stained_glass':'glass_magenta','minecraft:end_rod':'lightstone_gray_off','minecraft:obsidian':'obsidian','minecraft:purpur_stairs':'stair_concrete_concrete_violet','minecraft:purpur_slab':'slab_concrete_concrete_violet','minecraft:ladder':'ladder','minecraft:chest':'chest'};
+let MP=Object.assign({},DM,LS.get('wb_map',{})),CNT={},HAVE=false;
+const CW={light_blue:'3ab3da',light_gray:'8e8e86',white:'e9ecec',orange:'f07613',magenta:'bd44b3',yellow:'f8c627',lime:'70b919',pink:'ed8dac',gray:'3e4447',cyan:'158991',purple:'792aac',blue:'35399d',brown:'724728',green:'546d1b',red:'a12722',black:'141519'};
+const CCON={light_blue:'2389c6',light_gray:'7d7d73',white:'cfd5d6',orange:'e06101',magenta:'a9309f',yellow:'f1af15',lime:'5ea918',pink:'d5658f',gray:'36393d',cyan:'157788',purple:'64209c',blue:'2c2e8f',brown:'603c20',green:'495b24',red:'8e2121',black:'080a0f'};
+const CTER={light_blue:'706c8a',light_gray:'876b62',white:'d1b2a1',orange:'a15325',magenta:'95586c',yellow:'ba8523',lime:'677535',pink:'a14e4e',gray:'392923',cyan:'575b5b',purple:'764656',blue:'4a3b5b',brown:'4d3323',green:'4c532a',red:'8f3d2e',black:'251710'};
+const RL=[[/dark_oak/,'422b14'],[/mangrove/,'763633'],[/spruce/,'725430'],[/birch/,'c0af79'],[/jungle/,'a07351'],[/acacia/,'a85a32'],[/cherry/,'e2b2ac'],[/bamboo/,'c1ad51'],[/crimson/,'653046'],[/warped/,'2b6863'],[/oak/,'a2824e'],[/blackstone/,'2a252c'],[/deepslate/,'4d4d52'],[/end_stone/,'dbdba0'],[/purpur/,'a77ba7'],[/red_sand/,'a95821'],[/sand/,'dbcfa3'],[/quartz/,'ece6df'],[/dark_prismarine/,'345c4c'],[/prismarine/,'5b9a8e'],[/sea_lantern/,'cde7e0'],[/glowstone/,'d8a95e'],[/obsidian/,'15101f'],[/bedrock/,'555555'],[/netherrack/,'6f3030'],[/nether_brick/,'2c161b'],[/soul_/,'51402f'],[/magma/,'8b3a12'],[/basalt/,'4a4a4e'],[/tuff/,'6c6d62'],[/calcite/,'e0e0d8'],[/amethyst/,'9b6fc4'],[/mossy/,'6d8052'],[/cobble/,'7f7f7f'],[/stone_brick/,'7a7a7a'],[/andesite/,'888888'],[/diorite/,'bdbdbd'],[/granite/,'9a6b58'],[/stone/,'7d7d7d'],[/brick/,'96534a'],[/mud/,'3d3a40'],[/clay/,'a0a6b4'],[/terracotta/,'985e43'],[/dirt|farmland|path/,'866043'],[/podzol/,'5b4a2a'],[/grass/,'6a9a3c'],[/moss/,'596d2c'],[/leaves/,'3c8a2a'],[/snow/,'f5fafa'],[/blue_ice/,'74a8f5'],[/packed_ice/,'7fa7e0'],[/ice/,'9bc3f0'],[/gravel/,'837f7e'],[/oxidized/,'52a385'],[/copper/,'c26b4a'],[/netherite/,'3a363b'],[/iron/,'dcdcdc'],[/gold/,'f9d23c'],[/diamond/,'6ee7e0'],[/emerald/,'2ecb5e'],[/lapis/,'1f43a6'],[/redstone/,'a81b0c'],[/coal/,'101010'],[/glass/,'cfe8f0'],[/hay/,'c6a31a'],[/sponge/,'c9c94a'],[/pumpkin/,'c97a1a'],[/bone/,'e8e4d0']];
+function mcColor(n){n=n.replace('minecraft:','');const vm=n.match(/^vox:([0-9a-f]{6})$/);if(vm)return'#'+vm[1];if(n.startsWith('obj:'))return'#808080';
+if(/wool|concrete|terracotta|glazed|stained|shulker/.test(n)){const k=Object.keys(CW).find(c=>n.includes(c));if(k){const T=/concrete/.test(n)?CCON:/terracotta/.test(n)&&!/glazed/.test(n)?CTER:CW;return'#'+T[k]}}
+const r=RL.find(x=>x[0].test(n));return r?'#'+r[1]:null}
+const rgb=h=>{h=String(h).replace('#','');return[0,2,4].map(i=>parseInt(h.substr(i,2),16))};
+function near(h,l){let b=null,bd=1e9;const a=lab(h);l.forEach(e=>{const c=lab(e.c),d=Math.hypot(a[0]-c[0],a[1]-c[1],a[2]-c[2]);if(d<bd){bd=d;b=e}});return b?[b,bd]:null}
+const SKIP=/(fence|gate|door|button|plate|torch|lantern|sign|carpet|banner|_bed$|head|skull|brewing|flower|vine|chain|bars|candle|(^|_)pot|water|lava|^air$|cave_air|barrier|void|wall|_rod|rail|pane)/;
+function resolve(n,sel){if(sel=='skip')return null;if(sel&&sel!='auto')return sel;
+const s=n.replace('minecraft:','');
+if(/ladder/.test(s))return BL.some(b=>b.n=='ladder')?'ladder':null;
+if(/chest/.test(s))return BL.some(b=>b.n=='chest')?'chest':null;
+if(SKIP.test(s)||/trapdoor/.test(s))return null;
+const kd=s.includes('stairs')?'stair_':s.includes('slab')?'slab_':null;
+if(!kd){const d=direct(s);if(d)return d}
+const hx=mcColor(s);if(!hx)return null;
+const act=BL.filter(b=>b.on),full=near(hx,act.filter(b=>kind(b.n)=='b'));
+if(kd){const sp=near(hx,act.filter(b=>b.n.startsWith(kd)));if(sp&&sp[1]<=30)return sp[0].n;return $('nfull').checked&&full?full[0].n:null}
+return full?full[0].n:null}
+const optList=n=>{const s=n.replace('minecraft:',''),kd=s.includes('stairs')?'stair_':s.includes('slab')?'slab_':'';return BL.filter(b=>kd?b.n.startsWith(kd):kind(b.n)=='b').map(b=>b.n)};
+const pkLabel=v=>v=='auto'?'Otomatik':v=='skip'?'Atla':v;
+function rnt(){$('nt').innerHTML='<tr><td>Minecraft bloğu</td><td>Adet</td><td>Seçim</td><td>Sonuç</td></tr>'+Object.entries(CNT).sort((a,b)=>b[1]-a[1]).map(([n,c])=>{const v=MP[n]||'auto',h=mcColor(n);
+return`<tr><td><span class="sw" style="background:${h||'transparent'}"></span> ${esc(n.replace('minecraft:',''))}</td><td>${c}</td><td><button class="pk" data-m="${esc(n)}" data-v="${esc(v)}">${esc(pkLabel(v))} ▾</button></td><td data-r="${esc(n)}"></td></tr>`}).join('');upr()}
+function upr(){document.querySelectorAll('#nt .pk').forEach(e=>{const n=e.dataset.m,r=resolve(n,e.dataset.v),c=e.closest('tr').querySelector('[data-r]');c.innerHTML=r?`<span class="sw" style="background:${colOf(r)}"></span> ${esc(r)}`:'<i>atlanır</i>'})}
+$('nt').onclick=async e=>{const b=e.target.closest('.pk');if(!b)return;const n=b.dataset.m,v=await pickBlock({title:n.replace('minecraft:','')+' için blok seç',list:optList(n),current:b.dataset.v,extra:[['auto','Otomatik (isme ve renge göre)'],['skip','Atla (koyma)']]});
+if(v==null)return;MP[n]=v;LS.set('wb_map',MP);b.dataset.v=v;b.textContent=pkLabel(v)+' ▾';upr()};
+$('nfull').onchange=upr;
+$('na').onclick=()=>{Object.keys(CNT).forEach(n=>MP[n]='auto');LS.set('wb_map',MP);rnt()};
+$('nf').onchange=e=>run(null,async()=>{const f=e.target.files[0];if(!f)return;HAVE=false;setP(0,'Dosya okunuyor…');await new Promise(r=>setTimeout(r,30));const buf=await f.arrayBuffer();
+const r=await call('parse',{buf,name:f.name,ms:+$('ms').value||64},setP);prg.hidden=true;CNT=r.CNT;HAVE=true;rnt();
+st.textContent=`Yapı okundu: ${r.size.join('×')} · ${r.total} blok. Seçimleri kontrol edip Üret'e bas.`});
+$('ng').onclick=()=>run($('ng'),async()=>{if(!HAVE){st.textContent='Önce yapı dosyası seç.';return}
+const RS={};document.querySelectorAll('#nt .pk').forEach(e=>{MP[e.dataset.m]=e.dataset.v;RS[e.dataset.m]=resolve(e.dataset.m,e.dataset.v)});LS.set('wb_map',MP);
+setP(0,'Üretiliyor…');const res=await call('build',{RS,o:{shapes:$('nsh').checked,colors:colMap(),cap:400000}},setP);prg.hidden=true;
+if(!res){st.textContent='Eşlenmiş blok yok.';return}finishPacked(res,2)});
+
+/* ---- şekiller sekmesi ---- */
+const LIM=CORE.LIM;let SH=[];
+const scmd=s=>s.k.endsWith('cyl')?`/${s.k} ${s.a} ${s.h} ${s.r} ${s.b}`:`/${s.k} ${s.r} ${s.b}`;
+function surf(a){if(a.length<3000)return a;const K=(x,y,z)=>x+','+y+','+z,q=new Set(a.map(p=>K(p[0],p[1],p[2])));
+const r=a.filter(p=>!(q.has(K(p[0]+1,p[1],p[2]))&&q.has(K(p[0]-1,p[1],p[2]))&&q.has(K(p[0],p[1]+1,p[2]))&&q.has(K(p[0],p[1]-1,p[2]))&&q.has(K(p[0],p[1],p[2]+1))&&q.has(K(p[0],p[1],p[2]-1))));
+return r.length>400000?[]:r}
+function rsh(){$('cl').innerHTML=SH.length?SH.map((s,i)=>`<div class="sp"><span>${esc(scmd(s))} <span class="m">konum ${s.o.join(',')}</span></span><button data-x="${i}">Sil</button></div>`).join(''):'<span class="m">Henüz şekil yok.</span>'}
+$('cl').onclick=e=>{const i=e.target.dataset.x;if(i!=null){SH.splice(i,1);rsh()}};
+$('cadd').onclick=()=>{const k=$('cs').value,r=Math.round(+$('cr').value),h=Math.max(1,Math.round(+$('ch').value)),b=$('cb').value.trim().toLowerCase();
+if(!b||r<1){st.textContent='Blok adı ve yarıçap gir.';return}
+if(r>LIM[k]){st.textContent='/'+k+' en fazla '+LIM[k]+' olabilir.';return}
+SH.push({k,a:$('ca').value,h,r,b,o:['cx','cy','cz'].map(i=>Math.round(+$(i).value)||0)});rsh()};
+$('cclr').onclick=()=>{SH=[];rsh()};
+$('cgen').onclick=()=>{if(!SH.length){st.textContent='Önce şekil ekle.';return}
+const V=SH.map(CORE.shp),mn=[1e9,1e9,1e9];V.forEach((v,j)=>v.forEach(p=>{for(let d=0;d<3;d++)mn[d]=Math.min(mn[d],p[d]+SH[j].o[d])}));
+const cols=[],cm=new Map(),bl=[],ci=[],mx=[1,1,1];
+SH.forEach((s,j)=>{let k=cm.get(s.b);if(k==null){k=cols.length;cols.push(colOf(s.b));cm.set(s.b,k)}
+for(const p of surf(V[j])){const x=p[0]+s.o[0]-mn[0]+.5,y=p[1]+s.o[1]-mn[1]+.5,z=p[2]+s.o[2]-mn[2]+.5;bl.push(x,y,z,1,1,1);ci.push(k);if(x+.5>mx[0])mx[0]=x+.5;if(y+.5>mx[1])mx[1]=y+.5;if(z+.5>mx[2])mx[2]=z+.5}});
+const chunks=CORE.chunkItems(SH.map(s=>({t:s.o,line:scmd(s)})));
+finishPacked({chunks,boxes:new Float32Array(bl),cidx:Uint16Array.from(ci),cols,stats:{dims:mx.map(Math.ceil),nCmd:SH.length,nShapes:SH.length,skipped:0,ms:0}},2)};
+/* ---- indirme: İndirilenler klasörüne, "WD komutu(N).txt" adıyla ---- */
+const ab2b64=buf=>{const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+async function saveOut(blob,name){const cap=window.Capacitor,pl=cap&&cap.Plugins&&cap.Plugins.SaveFile,nat=cap&&cap.isNativePlatform?cap.isNativePlatform():!!pl;
+if(pl&&nat){const r=await pl.begin({name,mime:blob.type||'application/octet-stream'}),SZ=768*1024;
+for(let o=0;o<blob.size;o+=SZ){const b=await blob.slice(o,o+SZ).arrayBuffer();await pl.write({id:r.id,data:ab2b64(b)});setP(Math.min(.99,o/blob.size),'Kaydediliyor…')}
+const f=await pl.finish({id:r.id});prg.hidden=true;return(f&&f.name)||r.name}
+const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return name}
+$('txt').onclick=()=>run($('txt'),async()=>{if(!CH.length){st.textContent='Önce bir yapı üret.';return}
+const n=await saveOut(new Blob(CH,{type:'text/plain;charset=utf-8'}),'WD komutu.txt');st.textContent='Kaydedildi: '+n+' (İndirilenler)';alert('Kaydedildi:\n'+n+'\n(İndirilenler klasörü)')});
+$('pdf').onclick=()=>run($('pdf'),async()=>{if(!CH.length){st.textContent='Önce bir yapı üret.';return}if(!window.jspdf){alert('PDF kütüphanesi yüklenemedi');return}
+const ls=CH.join('').split('\n').filter(l=>l.length),LPP=256,per=LPP*200,parts=Math.ceil(ls.length/per);
+if(parts>3&&!confirm('Bu yapı için '+parts+' ayrı PDF dosyası oluşacak ('+ls.length+' satır). Tek dosya için .txt daha uygun. PDF\'leri yine de hazırlayayım mı?'))return;
+const names=[];
+for(let pt=0;pt<parts;pt++){const d=new window.jspdf.jsPDF({orientation:'landscape',unit:'pt',format:'a4'}),a=pt*per,b=Math.min(ls.length,a+per);let k=a,pg=0;
+while(k<b){if(pg)d.addPage();pg++;d.setFont('courier','normal');d.setFontSize(7);
+for(let col=0;col<4;col++)for(let row=0;row<64&&k<b;row++)d.text(ls[k++],30+col*196,28+row*8.6);
+if(pg%4==0){setP((pt+(k-a)/(b-a))/parts,'PDF hazırlanıyor…');await new Promise(r=>setTimeout(r,0))}}
+names.push(await saveOut(d.output('blob'),'WD komutu.pdf'))}
+st.textContent='Kaydedildi: '+names.join(', ');alert('Kaydedildi (İndirilenler):\n'+names.join('\n'))});
+rsh();rs();
+
+</script>
+</body></html>
